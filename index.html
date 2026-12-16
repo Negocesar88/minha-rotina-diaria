@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#15222f;--mut:#5b6b7a;--line:#d5dee5;--sun:#f0a202;--sunink:#2a1d00;--ok:#1f8a5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1820;--card:#18232e;--ink:#eaf1f6;--mut:#93a4b3;--line:#2a3846;--sun:#f5b73a;--ok:#4cc38a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1820;--card:#18232e;--ink:#eaf1f6;--mut:#93a4b3;--line:#2a3846;--sun:#f5b73a;--ok:#4cc38a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px;font-weight:800}
+button,input{font:inherit;color:var(--ink)}
+.seg,.tabs{display:grid;gap:4px;margin-bottom:14px}
+.seg{grid-template-columns:1fr 1fr}.tabs{grid-template-columns:repeat(7,1fr)}
+.seg button,.tabs button,.dias button{padding:10px 0;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;cursor:pointer;position:relative}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button.hoje::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--sun)}
+.hero{background:var(--sun);color:var(--sunink);border-radius:20px;padding:20px;margin-bottom:16px}
+.hero small{display:block;font-size:14px;font-weight:600;opacity:.8}
+.hero strong{display:block;font-size:28px;line-height:1.1;font-weight:800;margin:6px 0 10px}
+.hero p{margin:2px 0;font-size:15px}
+.prog{font-size:14px;color:var(--mut);margin:0 2px 8px}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li time{width:46px;font-weight:800;font-variant-numeric:tabular-nums}
+li .e{font-size:20px;width:26px;text-align:center}
+li .n{flex:1;font-weight:600}
+li.agora{box-shadow:inset 5px 0 0 var(--sun)}
+li.feito .n{text-decoration:line-through;color:var(--mut)}
+li input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.r1{display:flex;gap:6px;margin-bottom:8px}
+.r1 input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;min-width:0}
+.r1 .e{width:46px;text-align:center}.r1 .t{flex:1}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:8px}
+.dias button{padding:7px 0;font-size:12px}
+.g{display:inline-block;font-size:14px;font-weight:600;color:var(--ink)}
+.del,.add,.rst{border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;padding:8px 10px}
+.add{width:100%;padding:12px;font-weight:600;background:var(--ink);color:var(--bg)}
+.rst{width:100%;margin-top:8px;color:var(--mut)}
+.dica{font-size:14px;color:var(--mut);margin:0 0 12px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Minha rotina</h1>
+<div class="seg"><button id="vh" aria-pressed="true">Hoje</button><button id="ve" aria-pressed="false">Editar rotina</button></div>
+<div id="hoje">
+ <div class="tabs" id="tabs"></div>
+ <section class="hero" id="hero"></section>
+ <p class="prog" id="prog"></p>
+ <ul id="lista"></ul>
+</div>
+<div id="edit" hidden>
+ <p class="dica">Ajuste os horários e atividades para o seu dia. Em cada item, toque em “Adicionar ao Google Agenda” para receber o lembrete no celular.</p>
+ <div id="rows"></div>
+ <button class="add" id="add">+ Nova atividade</button>
+ <button class="rst" id="rst">Voltar ao modelo inicial</button>
+</div>
+</main>
+<script>
+var ALL=[0,1,2,3,4,5,6],UT=[1,2,3,4,5];
+function def(){return [
+{h:"06:00",e:"☀️",n:"Acordar",d:[1,2,3,4,5,6]},{h:"07:00",e:"☕",n:"Café da manhã",d:ALL.slice()},
+{h:"08:00",e:"💼",n:"Trabalho",d:UT.slice()},{h:"10:00",e:"💧",n:"Beber água",d:ALL.slice()},
+{h:"12:30",e:"🍽️",n:"Almoço",d:ALL.slice()},{h:"15:00",e:"💧",n:"Beber água",d:ALL.slice()},
+{h:"17:30",e:"🏠",n:"Voltar para casa",d:UT.slice()},{h:"19:30",e:"🍽️",n:"Jantar em família",d:ALL.slice()},
+{h:"20:30",e:"📚",n:"Estudar",d:ALL.slice()}]}
+var DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"],NOMES=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"],BD=["SU","MO","TU","WE","TH","FR","SA"];
+var sel=new Date().getDay(),uid=0,I=[],st={date:hoje(),ids:[]};
+function hoje(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function mins(t){var p=(t||"00:00").split(":");return +p[0]*60+ +p[1]}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function rd(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function ids(){I.forEach(function(x){if(!x.id)x.id="a"+(++uid)+"_"+Date.now()})}
+I=rd("rotina-itens")||def();ids();
+var s0=rd("rotina-feitos");if(s0&&s0.date===hoje())st=s0;
+function gUrl(x){
+ var d=new Date(),i,t,z=function(n){return(n<10?"0":"")+n};
+ for(i=0;i<7;i++){t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(x.d.indexOf(t.getDay())>-1){d=t;break}}
+ var p=(x.h||"00:00").split(":"),a=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]),b=new Date(a.getTime()+9e5);
+ var fm=function(q){return q.getFullYear()+z(q.getMonth()+1)+z(q.getDate())+"T"+z(q.getHours())+z(q.getMinutes())+"00"};
+ return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(((x.e||"")+" "+x.n).trim())+"&dates="+fm(a)+"/"+fm(b)+(x.d.length?"&recur="+encodeURIComponent("RRULE:FREQ=WEEKLY;BYDAY="+x.d.map(function(k){return BD[k]}).join(",")):"")}
+function renderHoje(){
+ if(st.date!==hoje())st={date:hoje(),ids:[]};
+ var td=new Date().getDay(),eh=sel===td,n=new Date(),ag=n.getHours()*60+n.getMinutes();
+ document.getElementById("tabs").innerHTML=DIAS.map(function(x,i){return '<button data-d="'+i+'" aria-pressed="'+(i===sel)+'" class="'+(i===td?"hoje":"")+'">'+x+'</button>'}).join("");
+ var it=I.filter(function(x){return x.d.indexOf(sel)>-1}).sort(function(a,b){return mins(a.h)-mins(b.h)});
+ var main=it.filter(function(x){return x.n!=="Beber água"}),cur=-1;
+ if(eh)main.forEach(function(x,i){if(mins(x.h)<=ag)cur=i});
+ var cid=cur>-1?main[cur].id:null,hero;
+ if(!it.length)hero='<small>'+NOMES[sel]+'</small><strong>Dia livre</strong><p>Nenhuma atividade neste dia.</p>';
+ else if(eh){
+  var nx=main[cur+1],w=it.filter(function(x){return x.n==="Beber água"&&mins(x.h)>ag})[0],f=main[0]||it[0];
+  hero='<small>'+(cur>-1?"Agora":"Ainda não começou")+'</small><strong>'+esc(cur>-1?(main[cur].e+" "+main[cur].n):(f.e+" "+f.n+" às "+f.h))+'</strong>'
+  +(cur>-1&&nx?'<p>Próximo: '+esc(nx.n)+' às '+nx.h+'</p>':'')+(cur>-1&&!nx?'<p>Fim da rotina de hoje.</p>':'')+(w?'<p>Próxima água: '+w.h+'</p>':'');
+ }else hero='<small>'+NOMES[sel]+'</small><strong>'+it.length+' lembretes</strong><p>Toque no dia com o ponto amarelo para ver o que é agora.</p>';
+ document.getElementById("hero").innerHTML=hero;
+ var fe=it.filter(function(x){return st.ids.indexOf(x.id)>-1}).length;
+ document.getElementById("prog").textContent=eh?fe+" de "+it.length+" feitos hoje":"Rotina de "+NOMES[sel];
+ document.getElementById("lista").innerHTML=it.map(function(x){var f=eh&&st.ids.indexOf(x.id)>-1;
+  return '<li class="'+(x.id===cid?"agora ":"")+(f?"feito":"")+'"><time>'+esc(x.h)+'</time><span class="e">'+esc(x.e||"")+'</span><span class="n">'+esc(x.n)+'</span>'
+  +(eh?'<input type="checkbox" data-id="'+x.id+'" aria-label="Marcar '+esc(x.n)+' como feito"'+(f?" checked":"")+'>':'')+'</li>'}).join("");
+}
+function renderEdit(){
+ var o=I.map(function(x,i){return x}).sort(function(a,b){return mins(a.h)-mins(b.h)});
+ document.getElementById("rows").innerHTML=o.map(function(x){
+  return '<div class="row" data-id="'+x.id+'"><div class="r1"><input class="e" data-f="e" value="'+esc(x.e||"")+'" maxlength="4" aria-label="Emoji"><input class="t" data-f="n" value="'+esc(x.n)+'" aria-label="Nome da atividade"><input type="time" data-f="h" value="'+esc(x.h)+'" aria-label="Horário"><button class="del" data-del="'+x.id+'" aria-label="Apagar">🗑️</button></div>'
+  +'<div class="dias">'+DIAS.map(function(n,k){return '<button data-k="'+k+'" aria-pressed="'+(x.d.indexOf(k)>-1)+'">'+n+'</button>'}).join("")+'</div>'
+  +'<a class="g" target="_blank" rel="noopener" href="'+esc(gUrl(x))+'">Adicionar ao Google Agenda ↗</a></div>'}).join("");
+}
+function find(id){return I.filter(function(x){return x.id===id})[0]}
+function salvar(){wr("rotina-itens",I)}
+function view(v){document.getElementById("hoje").hidden=v!=="h";document.getElementById("edit").hidden=v!=="e";
+ document.getElementById("vh").setAttribute("aria-pressed",v==="h");document.getElementById("ve").setAttribute("aria-pressed",v==="e");
+ if(v==="h")renderHoje();else renderEdit()}
+document.addEventListener("click",function(e){
+ var t=e.target,b;
+ if(t.id==="vh")view("h");else if(t.id==="ve")view("e");
+ else if(t.id==="add"){I.push({h:"09:00",e:"⭐",n:"Nova atividade",d:ALL.slice(),id:"a"+(++uid)+"_"+Date.now()});salvar();renderEdit()}
+ else if(t.id==="rst"){if(confirm("Voltar ao modelo inicial? Suas atividades serão substituídas.")){I=def();ids();salvar();renderEdit()}}
+ else if((b=t.closest("[data-del]"))){I=I.filter(function(x){return x.id!==b.dataset.del});salvar();renderEdit()}
+ else if((b=t.closest("button[data-k]"))){var x=find(b.closest(".row").dataset.id),k=+b.dataset.k,p=x.d.indexOf(k);if(p>-1)x.d.splice(p,1);else x.d.push(k);salvar();renderEdit()}
+ else if((b=t.closest("button[data-d]"))){sel=+b.dataset.d;renderHoje()}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.dataset.id){var i=st.ids.indexOf(t.dataset.id);if(t.checked&&i<0)st.ids.push(t.dataset.id);if(!t.checked&&i>-1)st.ids.splice(i,1);wr("rotina-feitos",st);renderHoje();return}
+ if(t.dataset.f){var r=t.closest(".row"),x=find(r.dataset.id);x[t.dataset.f]=t.value;salvar();r.querySelector(".g").href=gUrl(x)}
+});
+renderHoje();setInterval(function(){if(!document.getElementById("hoje").hidden)renderHoje()},30000);
+</script>
+</body>
+</html>
